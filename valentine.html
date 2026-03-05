@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    <link rel="icon" type="image/png" href="❤️">
+    <link rel="apple-touch-icon" href="❤️">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Pacifico&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --secondary: #ff8fa3;
+            --bg: #fff0f3;
+            --text: #590d22;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Floating Hearts Background Animation */
+        .bg-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .heart-bg {
+            position: absolute;
+            font-size: 2rem;
+            color: rgba(255, 77, 109, 0.1);
+            animation: float 10s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        /* Containers */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .section {
+            margin-bottom: 60px;
+            opacity: 0; /* Hidden initially for animation */
+            transform: translateY(20px);
+            transition: all 0.8s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1, h2 {
+            font-family: 'Pacifico', cursive;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        h1 { font-size: 3rem; }
+        h2 { font-size: 2.2rem; }
+        p { font-size: 1.1rem; line-height: 1.6; color: #8d2a45; }
+
+        /* HERO SECTION */
+        #proposal-screen {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s;
+        }
+
+        .buttons {
+            margin-top: 30px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 800;
+        }
+
+        .btn-yes {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+        }
+
+        .btn-no {
+            background-color: #e5e5e5;
+            color: #555;
+        }
+
+        .btn:hover { transform: scale(1.05); }
+        .btn:active { transform: scale(0.95); }
+
+        /* CELEBRATION CONTENT (Hidden Initially) */
+        #main-content {
+            display: none; /* Only shows after clicking Yes */
+            padding-top: 50px;
+        }
+
+        .hero-img {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 20px 0;
+            border: 5px solid white;
+        }
+
+        /* LETTER CARD */
+        .letter-card {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            margin: 40px auto;
+            max-width: 600px;
+            text-align: left;
+            position: relative;
+            background-image: linear-gradient(#fdfbfb 1px, transparent 1px);
+            background-size: 100% 2rem;
+            line-height: 2rem;
+        }
+
+        /* MOMENTS GRID (Reveal Cards) */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .moment-card {
+            background: white;
+            height: 250px;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+
+        .moment-card:hover { transform: translateY(-5px); }
+
+        .moment-cover {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+            transition: opacity 0.5s;
+        }
+
+        .moment-cover i { font-size: 2rem; margin-bottom: 10px; }
+        
+        .moment-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .moment-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .revealed .moment-cover { opacity: 0; pointer-events: none; }
+
+        /* DATE IDEAS */
+        .date-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            text-align: left;
+        }
+        
+        .date-item {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .date-icon { font-size: 1.5rem; }
+
+        /* HEARTFELT NOTES */
+        .notes-container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .note-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .note-btn {
+            background: var(--bg);
+            border: 2px solid var(--secondary);
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--primary);
+            transition: all 0.3s;
+        }
+
+        .note-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .note-display {
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-style: italic;
+            font-size: 1.2rem;
+        }
+
+        /* FOOTER & FINAL */
+        .final-msg {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        footer {
+            margin-top: 50px;
+            font-size: 0.8rem;
+            color: #aaa;
+            padding-bottom: 20px;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .date-list { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-hearts" id="heartsContainer"></div>
+
+    <div id="proposal-screen">
+        <h1>Will You Be My Valentine,<br>Sophie? 🌹</h1>
+        <p>I've been thinking about this for a while now, and there's<br>no one else I'd rather spend this day with.</p>
+        <div class="buttons">
+            <button class="btn btn-yes" onclick="sayYes()">YES! 💖</button>
+            <button class="btn btn-no" onclick="moveNo(this)">No 😢</button>
+        </div>
+    </div>
+
+    <div id="main-content" class="container">
+        
+        <div class="section visible">
+            <h1>Yaaay! You said YES! 🎉</h1>
+            <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?q=80&w=1000&auto=format&fit=crop" class="hero-img" alt="Us">
+            <p>I'm the luckiest person alive! 🥰<br>I've put together some special things for us below.<br>Let's make this day unforgettable!</p>
+        </div>
+
+        <hr style="border: 0; height: 1px; background: #ffccd5; margin: 40px 0;">
+
+        <div class="section letter-card" id="letter">
+            <h3>Dearest Sophie,</h3>
+            <p>I was just thinking about how much easier life feels with you by my side. You have this amazing way of making the good days better and the hard days manageable. I'm so incredibly lucky to call you mine.</p>
+            <p>You make the simplest moments feel like a grand adventure. Whether we're just grabbing a quick coffee or spending hours lost in deep conversations, every second with you is a gift.</p>
+            <p>Thank you for being the amazing, kind, and hilarious person you are. You deserve the world.</p>
+            <br>
+            <p><strong>Always yours,<br>Debraj</strong></p>
+        </div>
+
+        <div class="section">
+            <h2>Our Special Moments</h2>
+            <p>Click the cards to reveal my favorite memories...</p>
+            <div class="grid">
+                <div class="moment-card" onclick="reveal(this)">
+                    <div class="moment-cover">
+                        <span style="font-size: 3rem;">☀️</span>
+                        <span>Click to reveal</span>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1470240731273-7821a6eeb6bd?auto=format&fit=crop&w=400" class="moment-img">
+                    <div class="moment-caption">"Our first time together."</div>
+                </div>
+                <div class="moment-card" onclick="reveal(this)">
+                    <div class="moment-cover">
+                        <span style="font-size: 3rem;">☕</span>
+                        <span>Click to reveal</span>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&w=400" class="moment-img">
+                    <div class="moment-caption">"Our first coffee date."</div>
+                </div>
+                <div class="moment-card" onclick="reveal(this)">
+                    <div class="moment-cover">
+                        <span style="font-size: 3rem;">🚗</span>
+                        <span>Click to reveal</span>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=400" class="moment-img">
+                    <div class="moment-caption">"That impromptu road trip."</div>
+                </div>
+                <div class="moment-card" onclick="reveal(this)">
+                    <div class="moment-cover">
+                        <span style="font-size: 3rem;">🏠</span>
+                        <span>Click to reveal</span>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1769540394671-4257a1d41d30?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?auto=format&fit=crop&w=400" class="moment-img">
+                    <div class="moment-caption">"Every day with you is my favorite day."</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Our Valentine's Date Ideas 🌷</h2>
+            <div class="date-list">
+                <div class="date-item">
+                    <div class="date-icon">🍝</div>
+                    <div><strong>Dinner Date</strong><br><small>Your favorite Italian place.</small></div>
+                </div>
+                <div class="date-item">
+                    <div class="date-icon">🌅</div>
+                    <div><strong>Sunset Walk</strong><br><small>A peaceful walk by the pier.</small></div>
+                </div>
+                <div class="date-item">
+                    <div class="date-icon">🎬</div>
+                    <div><strong>Movie Night</strong><br><small>Marathon of your choice + snacks.</small></div>
+                </div>
+                <div class="date-item">
+                    <div class="date-icon">🎁</div>
+                    <div><strong>Surprise Date</strong><br><small>I have something planned...</small></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Heartfelt Notes 💌</h2>
+            <div class="notes-container">
+                <div class="note-buttons">
+                    <button class="note-btn active" onclick="showNote('smile', this)">Your Smile</button>
+                    <button class="note-btn" onclick="showNote('future', this)">Our Future</button>
+                    <button class="note-btn" onclick="showNote('small', this)">Small Things</button>
+                    <button class="note-btn" onclick="showNote('home', this)">You Are Home</button>
+                </div>
+                <div class="note-display" id="note-text">
+                    Did you know your smile is literally my favorite thing in the world? It can turn a bad day around in seconds.
+                </div>
+            </div>
+        </div>
+
+        <div class="section" style="margin-bottom: 100px;">
+            <h2>Ready for our Best Valentine's ever?</h2>
+            <div class="buttons">
+                <button class="btn btn-yes" onclick="finalYes()">Absolutely! 😍</button>
+                <button class="btn btn-no">No Thanks...</button>
+            </div>
+            <div id="final-confirmation" class="final-msg">
+                Perfect! Thats Great. Wear something comfortable but nice! Can't wait to see you!
+            </div>
+        </div>
+
+        <footer>
+            Made with every bit of my heart by Debraj
+        </footer>
+    </div>
+
+    <script>
+        // 1. Generate background hearts
+        const heartsContainer = document.getElementById('heartsContainer');
+        for (let i = 0; i < 20; i++) {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-bg');
+            heart.innerHTML = '❤';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 5 + 5 + 's';
+            heart.style.animationDelay = Math.random() * 5 + 's';
+            heartsContainer.appendChild(heart);
+        }
+
+        // 2. Proposal Logic
+        function sayYes() {
+            // Trigger confetti
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+
+            // Hide proposal, show main content
+            document.getElementById('proposal-screen').style.display = 'none';
+            const mainContent = document.getElementById('main-content');
+            mainContent.style.display = 'block';
+
+            // Animate sections appearing on scroll
+            setupScrollAnimation();
+            
+            // Scroll to top
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function moveNo(btn) {
+            // Optional: Make the "No" button dodge the cursor (classic meme)
+            // For now, it just alerts per the simple video style
+            btn.style.position = 'absolute';
+            btn.style.left = Math.random() * 80 + 'vw';
+            btn.style.top = Math.random() * 80 + 'vh';
+        }
+
+        // 3. Reveal Cards Logic
+        function reveal(card) {
+            card.classList.add('revealed');
+        }
+
+        // 4. Notes Tab Logic
+        const notes = {
+            smile: "Did you know your smile is literally my favorite thing in the world? It can turn a bad day around in seconds.",
+            future: "I can't wait to see what adventures we go on next. Building a future with you is my biggest dream.",
+            small: "I love how you remember exactly how I like my tea and how you always know when I need a hug.",
+            home: "Whenever I'm with you, I feel safe. You aren't just my partner, you are my home."
+        };
+
+        function showNote(key, btn) {
+            // Update text
+            document.getElementById('note-text').innerText = notes[key];
+            
+            // Update button styles
+            document.querySelectorAll('.note-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // 5. Final Button Logic
+        function finalYes() {
+            document.getElementById('final-confirmation').style.display = 'block';
+            confetti({
+                particleCount: 300,
+                spread: 100,
+                origin: { y: 0.7 }
+            });
+        }
+
+        // 6. Scroll Animation Observer
+        function setupScrollAnimation() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.section').forEach(section => {
+                observer.observe(section);
+            });
+        }
+    </script>
+</body>
+</html>
